@@ -4,6 +4,7 @@ import api from '../src/client/api.js';
 const App = () => {
   const [metrics,setMetrics] = useState(null)
   const [activity,setActivity] = useState(null)
+  const [health,setHealth] = useState(null)
   const [info,setInfo] = useState(null)
   const metrics_body = {
     users : true,
@@ -16,21 +17,24 @@ const App = () => {
     image: true,
     video: true
   }
-  useEffect(
+useEffect(
     () => {
-      const get_user_info = async () => {
-        await Promise.all([await api.get_user_info(setInfo),
-        await api.metrics(setMetrics,metrics_body),
-        await api.activity(setActivity,activity_body)])
-        console.log(activity)
+      const get_health = async () => {
+           await api.health(setHealth)
       }
-      get_user_info()
-      const id = setInterval(get_user_info,5000)
-      return () => clearInterval(id)
-    },[info,metrics,activity]
+      get_health()
+    },[]
   )
-  
-  return (
+useEffect(() => {
+  const sockets = [
+    api.get_user_info(setInfo),
+    api.metrics(setMetrics, metrics_body),
+    api.activity(setActivity, activity_body),
+  ];
+  return () => sockets.forEach((ws) => ws.close());
+}, []);
+
+return (
     <>
     </>
   )
