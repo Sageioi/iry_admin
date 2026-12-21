@@ -30,7 +30,6 @@ const App = () => {
   useEffect(() => {
     const sockets = [
       api.metrics(setMetrics, metrics_body),
-      api.activity(setActivity, activity_body),
     ];
     if (metrics != null){
     setUsers(metrics.users)
@@ -38,15 +37,8 @@ const App = () => {
     setMem(metrics.memory)
     }
     return () => sockets.forEach((ws) => ws.close());
-  }, [metrics, activity]);
-  useEffect(() => {
-    console.log(cards)
-    console.log(mem)
-    console.log(users)
-    console.log(activity)
-    console.log(health)
-  },[metrics, activity]
-  )
+  }, [metrics]);
+
 
 
   return ( health ? (
